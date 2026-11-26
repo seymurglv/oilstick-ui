@@ -1,0 +1,35 @@
+/*! Oilstick UI — MIT licence. Everything here only applies once oilstick.js has mounted a control. */
+
+.oil-svg {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none;
+}
+
+/* button: the real text stays for sizing and screen readers, the drawing replaces it visually */
+button.oil[data-oil] {
+  position: relative; appearance: none; -webkit-appearance: none; border: 0; background: none;
+  color: transparent; cursor: pointer; user-select: none; outline: none;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; forced-color-adjust: none;
+}
+:where(button.oil[data-oil]) {
+  padding: .75em 1.6em; font: 700 22px/1 system-ui, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+
+/* inputs and <progress>: an invisible native control sits on top of its drawing */
+.oil-wrap { position: relative; display: inline-block; vertical-align: middle; line-height: 0; }
+:where(.oil-wrap.oil-range) { width: 260px; height: 44px; }
+:where(.oil-wrap.oil-progress) { width: 260px; height: 36px; }
+:where(.oil-wrap.oil-check) { width: 34px; height: 34px; }
+.oil-wrap > .oil[data-oil] {
+  appearance: none; -webkit-appearance: none; display: block; box-sizing: border-box;
+  width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer;
+}
+.oil-wrap > progress.oil[data-oil] { cursor: auto; }
+.oil-range > .oil[data-oil] { touch-action: pan-y; }
+.oil-range > .oil[data-oil]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; }
+.oil-range > .oil[data-oil]::-moz-range-thumb { width: 28px; height: 44px; border: 0; background: none; }
+
+.oil[data-oil]:disabled { cursor: not-allowed; }
+button.oil[data-oil]:disabled > .oil-svg,
+.oil[data-oil]:disabled ~ .oil-svg { opacity: .45; }

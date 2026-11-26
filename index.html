@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oilstick UI</title>
+<meta name="description" content="Four native HTML controls drawn in oil stick by one script. No images, no fonts, no dependencies.">
+<link rel="stylesheet" href="oilstick.css">
+<style>
+  :root { --ground: #efe8d8; --ink: #16130f; --mute: #6b6457; }
+  html { overflow-x: clip; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  }
+  body::before { /* canvas tooth */
+    content: ""; position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .2  0 0 0 0 .12  0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 24px; flex-wrap: wrap; }
+  h1 { font-size: 15px; margin: 0; }
+  h2 { font-size: 12px; margin: 0; }
+  header p { margin: 2px 0 0; color: var(--mute); max-width: 52ch; }
+  .mode { display: flex; gap: 18px; }
+  .mode button, .plain {
+    font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .mode button[aria-pressed="true"] { text-decoration: none; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 24px; }
+  .pit { min-height: 330px; display: grid; place-items: center; }
+  .cap { text-align: center; color: var(--mute); margin: 0; min-height: 3em; }
+  .check { display: inline-flex; align-items: center; gap: 14px; font: 600 17px/1 system-ui, sans-serif; cursor: pointer; }
+  footer { margin-top: 28px; color: var(--mute); }
+  footer a { color: inherit; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Oilstick UI</h1>
+      <p>Four native controls, drawn in oil stick by one script. No images, no fonts, no dependencies.</p>
+    </div>
+    <div class="mode" role="group" aria-label="Show">
+      <button type="button" data-mode="rest" aria-pressed="true">at rest</button>
+      <button type="button" data-mode="unleashed" aria-pressed="false">all four unleashed</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2>Primary button</h2>
+      <div class="pit"><button class="oil" type="button">Unleash</button></div>
+      <p class="cap"><span></span></p>
+    </section>
+    <section>
+      <h2>Slider</h2>
+      <div class="pit"><input class="oil" type="range" value="50" aria-label="Pressure"></div>
+      <p class="cap"><span></span></p>
+    </section>
+    <section>
+      <h2>Loading bar</h2>
+      <div class="pit"><progress class="oil" value="35" max="100" aria-label="Charge"></progress></div>
+      <p class="cap"><span></span> <button type="button" class="plain" id="charge">Charge it</button></p>
+    </section>
+    <section>
+      <h2>Checkbox</h2>
+      <div class="pit"><label class="check"><input class="oil" type="checkbox"> Overdrive</label></div>
+      <p class="cap"><span></span></p>
+    </section>
+  </div>
+
+  <footer>
+    MIT · <a href="https://github.com/seymurglv/oilstick-ui">github.com/seymurglv/oilstick-ui</a> ·
+    Inspired by neo-expressionist painting. Not affiliated with any artist or estate.
+  </footer>
+</main>
+
+<script src="oilstick.js"></script>
+<script>
+// Demo wiring only: captions, the charge button and the rest/unleashed switch.
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s);
+  const btn = $('button.oil'), slider = $('input[type=range].oil'), bar = $('progress.oil'), box = $('input[type=checkbox].oil');
+  const caps = [...document.querySelectorAll('.cap span')];
+  const all = [btn, slider, bar, box];
+
+  function say() {
+    caps[0].textContent = btn.dataset.oil === 'unleashed' ? 'Unleashed. The button has teeth now.' : 'At rest. Calm. The paint is still wet.';
+    caps[1].textContent = slider.dataset.oil === 'unleashed' ? 'Pushing. Old numbers get crossed out, like everything else.' : `Sitting at ${slider.value}. Nobody is pushing.`;
+    caps[2].textContent = bar.value >= bar.max ? 'Done. WAIT has been dealt with.' : `Charging, ${Math.round(bar.value)}%.`;
+    caps[3].textContent = box.checked ? 'YES. Crossed out and meant it.' : 'NO. A perfectly empty square.';
+  }
+  const watch = new MutationObserver(say);
+  for (const el of all) {
+    watch.observe(el, { attributes: true, attributeFilter: ['data-oil', 'value'] });
+    el.addEventListener('input', say);
+    el.addEventListener('change', say);
+  }
+
+  let charging = 0;
+  $('#charge').addEventListener('click', () => {
+    clearInterval(charging);
+    bar.value = 0;
+    charging = setInterval(() => {
+      bar.value = Math.min(100, bar.value + 4);
+      if (bar.value >= 100) clearInterval(charging);
+    }, 120);
+  });
+
+  function setMode(mode) {
+    const on = mode === 'unleashed';
+    clearInterval(charging);
+    bar.value = on ? 100 : 35;
+    box.checked = on;
+    for (const el of all) (el === btn ? el : el.parentElement).toggleAttribute('data-oil-hold', on);
+    for (const b of document.querySelectorAll('.mode button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    say();
+  }
+  for (const b of document.querySelectorAll('.mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  if (new URLSearchParams(location.search).get('state') === 'unleashed') setMode('unleashed');
+  say();
+});
+</script>
+</body>
+</html>
